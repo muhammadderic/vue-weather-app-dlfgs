@@ -4,9 +4,9 @@
   import { ref, onMounted } from "vue";
 
   import type { ForecastItem, WeatherData } from "@/types/weather";
-import WeatherOverview from "./weather/WeatherOverview.vue";
-import HourlyForecast from "./weather/HourlyForecast.vue";
-import DailyForecast from "./weather/DailyForecast.vue";
+  import WeatherOverview from "./weather/WeatherOverview.vue";
+  import HourlyForecast from "./weather/HourlyForecast.vue";
+  import DailyForecast from "./weather/DailyForecast.vue";
 
   const weatherAPIKey = import.meta.env.VITE_WEATHER_API_KEY;
   const route = useRoute();
