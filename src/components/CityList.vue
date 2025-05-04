@@ -1,54 +1,75 @@
 <script setup lang="ts">
-import axios from "axios";
-import { ref } from "vue";
-import type { AxiosResponse } from "axios";
+  import axios from "axios";
+  import { ref } from "vue";
+  import type { AxiosResponse } from "axios";
+  import { useRouter } from "vue-router";
 
-interface CityCoords {
-  lat: number;
-  lng: number;
-}
+  import CityCard from "./CityCard.vue";
 
-interface SavedCity {
-  id: string;
-  state: string;
-  city: string;
-  coords: CityCoords;
-  weather?: any;
-}
-
-const savedCities = ref<SavedCity[]>([]);
-const getCities = async () => {
-  if (localStorage.getItem("savedCities")) {
-
-    const storedCities = localStorage.getItem("savedCities")
-    if (storedCities) {
-      savedCities.value = JSON.parse(storedCities)
-    }
-
-    const requests = [] as Promise<AxiosResponse<any>>[];;
-    savedCities.value.forEach((city) => {
-      requests.push(
-        axios.get(
-          `https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lng}&appid=7efa332cf48aeb9d2d391a51027f1a71&units=imperial`
-        )
-      );
-    });
-
-    const weatherData = await Promise.all(requests);
-
-    weatherData.forEach((value, index) => {
-      const city = savedCities.value[index];
-      if (!city) return;
-
-      city.weather = value.data;
-    });
+  interface CityCoords {
+    lat: number;
+    lng: number;
   }
-};
-await getCities();
+
+  interface SavedCity {
+    id: string;
+    state: string;
+    city: string;
+    coords: CityCoords;
+    weather?: any;
+  }
+
+  const weatherAPIKey = import.meta.env.VITE_WEATHER_API_KEY
+  const savedCities = ref<SavedCity[]>([]);
+  const getCities = async () => {
+    if (localStorage.getItem("savedCities")) {
+
+      const storedCities = localStorage.getItem("savedCities")
+      if (storedCities) {
+        savedCities.value = JSON.parse(storedCities)
+      }
+
+      const requests = [] as Promise<AxiosResponse<any>>[];;
+      savedCities.value.forEach((city) => {
+        requests.push(
+          axios.get(
+            `https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lng}&appid=${weatherAPIKey}units=imperial`
+          )
+        );
+      });
+
+      const weatherData = await Promise.all(requests);
+
+      weatherData.forEach((value, index) => {
+        const city = savedCities.value[index];
+        if (!city) return;
+
+        city.weather = value.data;
+      });
+    }
+  };
+  await getCities();
+
+  const router = useRouter();
+  const goToCityView = (city: SavedCity) => {
+    router.push({
+      name: "cityView",
+      params: { state: city.state, city: city.city },
+      query: {
+        id: city.id,
+        lat: city.coords.lat,
+        lng: city.coords.lng,
+      },
+    });
+  };
 </script>
 
 <template>
   <div class="flex flex-col gap-6">
+    <div v-for="city in savedCities" :key="city.id">
+      <CityCard :city="city" @click="goToCityView(city)" />
+    </div>
+
     <div 
       v-if="savedCities.length === 0" 
       class="bg-white border border-gray-200 rounded-xl shadow-sm p-8 text-center"

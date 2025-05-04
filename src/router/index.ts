@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import CityView from '../views/CityView.vue';
 
 const router = createRouter({
   // Creates a router instance using HTML5 History API mode, 
@@ -13,6 +14,14 @@ const router = createRouter({
       component: HomeView,
       meta: {
         title: "Home",
+      },
+    },
+    {
+      path: "/weather/:state/:city",
+      name: "cityView",
+      component: CityView,
+      meta: {
+        title: "Weather",
       },
     },
   ],

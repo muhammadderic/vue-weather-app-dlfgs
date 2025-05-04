@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import axios from "axios";
   import { ref } from "vue";
+  import { useRouter } from "vue-router";
 
   import CityCardSkeleton from "../components/CityCardSkeleton.vue";
   import CityList from "@/components/CityList.vue";
@@ -16,12 +17,23 @@
     };
   }
 
-  
+  const router = useRouter();
   const previewCity = (searchResult: MapboxSearchResult) => {
     const [city, state] = searchResult.place_name.split(",");
     if (!state) return;
 
-    console.log(city);
+    router.push({
+      name: "cityView",
+      params: {
+        state: state.replace(/\s+/g, ""),
+        city: city,
+      },
+      query: {
+        lat: searchResult.geometry.coordinates[1],
+        lng: searchResult.geometry.coordinates[0],
+        preview: "true",
+      },
+    });
   };
 
   const mapboxAPIKey = import.meta.env.VITE_MAPBOX_API_KEY
@@ -43,6 +55,7 @@
           `https://api.mapbox.com/geocoding/v5/mapbox.places/${searchQuery.value}.json?access_token=${mapboxAPIKey}&types=place`
         );
         mapboxSearchResults.value = result.data.features;
+        console.log(mapboxSearchResults.value)
       } catch {
         searchError.value = true;
       }
