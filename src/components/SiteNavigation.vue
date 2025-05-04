@@ -49,6 +49,16 @@
       },
     };
 
+    // Check if city already exists to avoid duplicates
+    const cityExists = savedCities.value.some(
+      city => city.city === locationObj.city && city.state === locationObj.state
+    );
+    
+    if (cityExists) {
+      console.log("City already saved");
+      return;
+    }
+
     savedCities.value.push(locationObj);
     localStorage.setItem(
       "savedCities",
