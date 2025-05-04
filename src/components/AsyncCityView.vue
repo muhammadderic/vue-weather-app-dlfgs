@@ -1,12 +1,13 @@
 <script setup lang="ts">
   import axios from "axios";
-  import { useRoute } from "vue-router";
+  import { useRoute, useRouter } from "vue-router";
   import { ref, onMounted } from "vue";
 
   import type { ForecastItem, WeatherData } from "@/types/weather";
   import WeatherOverview from "./weather/WeatherOverview.vue";
   import HourlyForecast from "./weather/HourlyForecast.vue";
   import DailyForecast from "./weather/DailyForecast.vue";
+  import type { SavedCity } from "@/types/city";
 
   const weatherAPIKey = import.meta.env.VITE_WEATHER_API_KEY;
   const route = useRoute();
@@ -136,6 +137,34 @@
       });
   };
 
+  const router = useRouter();
+  const removeCity = () => {
+    // Handle localStorage safely
+    const savedCitiesData = localStorage.getItem("savedCities");
+    if (!savedCitiesData) {
+      console.log("No saved cities found");
+      router.push({ name: "home" });
+      return;
+    }
+
+    // Parse with type safety
+    const cities: SavedCity[] = JSON.parse(savedCitiesData);
+    
+    // Filter out the city to remove
+    const updatedCities = cities.filter(
+      (city: SavedCity) => city.id !== route.query.id
+    );
+    localStorage.setItem(
+      "savedCities",
+      JSON.stringify(updatedCities)
+    );
+    
+    // Redirect to home page
+    router.push({
+      name: "home",
+    });
+  };
+
   onMounted(() => {
     getWeatherData();
   });
@@ -186,6 +215,19 @@
 
       <!-- 5-Day Forecast -->
       <DailyForecast :daily-forecast="dailyForecast" />
+
+      <div
+        class="mx-10 flex items-center gap-4 p-4 bg-gradient-to-r from-red-500/5 to-red-600/5 border-l-4 border-red-400 rounded-xl text-white cursor-pointer transition-all duration-300 hover:from-red-500/15 hover:to-red-600/15 hover:shadow-lg group"
+        @click="removeCity"
+      >
+        <div class="flex-shrink-0 w-10 h-10 flex items-center justify-center bg-red-500/20 rounded-lg group-hover:bg-red-500/30 transition-colors duration-300">
+          <i class="fa-solid fa-triangle-exclamation text-red-300 group-hover:text-red-200"></i>
+        </div>
+        <div>
+          <p class="font-bold group-hover:text-red-100">Remove City</p>
+          <p class="text-sm text-red-200/60">Click to delete from saved locations</p>
+        </div>
+      </div>
       
       <!-- Footer -->
       <div class="py-6 px-4 text-center">
