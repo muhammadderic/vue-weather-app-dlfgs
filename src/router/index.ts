@@ -18,4 +18,14 @@ const router = createRouter({
   ],
 })
 
+// The code is a global navigation guard that updates the document title dynamically based on route parameters
+// showing city/state from params if available, otherwise using meta title, and appends a consistent site name suffix before allowing navigation to proceed.
+router.beforeEach((to, from, next) => {
+  document.title = `${to.params.state
+    ? `${to.params.city}, ${to.params.state}`
+    : to.meta.title
+    } | The Local Weather`;
+  next();
+});
+
 export default router
