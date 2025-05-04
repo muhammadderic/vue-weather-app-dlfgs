@@ -1,5 +1,5 @@
 <template>
-  <main>
-    <h1>Hello Deric</h1>
+  <main class="container">
+    <p>Home View</p>
   </main>
 </template>
