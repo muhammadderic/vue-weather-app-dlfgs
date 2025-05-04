@@ -16,6 +16,7 @@
     "@tailwindcss/vite": "^4.1.18",
     "axios": "^1.13.4",
     "tailwindcss": "^4.1.18",
+    "uid": "^2.0.2",
     "vue": "^3.5.26",
     "vue-router": "^4.6.4"
   },

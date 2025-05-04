@@ -5,19 +5,7 @@
   import { useRouter } from "vue-router";
 
   import CityCard from "./CityCard.vue";
-
-  interface CityCoords {
-    lat: number;
-    lng: number;
-  }
-
-  interface SavedCity {
-    id: string;
-    state: string;
-    city: string;
-    coords: CityCoords;
-    weather?: any;
-  }
+  import type { SavedCity } from "@/types/city";
 
   const weatherAPIKey = import.meta.env.VITE_WEATHER_API_KEY
   const savedCities = ref<SavedCity[]>([]);
@@ -33,7 +21,7 @@
       savedCities.value.forEach((city) => {
         requests.push(
           axios.get(
-            `https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lng}&appid=${weatherAPIKey}units=imperial`
+            `https://api.openweathermap.org/data/2.5/weather?lat=${city.coords.lat}&lon=${city.coords.lng}&appid=${weatherAPIKey}&units=imperial`
           )
         );
       });

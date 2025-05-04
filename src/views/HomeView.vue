@@ -55,7 +55,6 @@
           `https://api.mapbox.com/geocoding/v5/mapbox.places/${searchQuery.value}.json?access_token=${mapboxAPIKey}&types=place`
         );
         mapboxSearchResults.value = result.data.features;
-        console.log(mapboxSearchResults.value)
       } catch {
         searchError.value = true;
       }
